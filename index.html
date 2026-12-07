@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Мои продажи</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--cherry:#DDB5B0;--cherry-d:#C2867E;--vanilla:#F0E4D8;--violet:#C5C2D6;--violet-d:#8C86B3;--caramel:#B7A08E;--caramel-d:#8A7262;
+  --bg:#F6EEE6;--card:#FFFBF7;--ink:#4E3F37;--muted:#9A887D;--line:#EADDD1}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--ink)}
+.app{max-width:460px;margin:0 auto;min-height:100vh;position:relative}
+.screen{padding:12px 16px 100px}
+.hello{display:flex;justify-content:space-between;align-items:flex-end;margin:6px 2px 14px}
+.hello h2{font-size:24px}.hello span{font-size:12px;color:var(--muted)}
+.pill{background:var(--card);border-radius:20px;padding:6px 12px;font-size:12px;color:var(--caramel-d);border:0;cursor:pointer}
+.card{background:var(--card);border-radius:22px;padding:16px;margin-bottom:12px;box-shadow:0 4px 14px rgba(120,90,70,.06)}
+.h{font-size:13px;color:var(--muted);margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.h b{color:var(--ink);font-size:14px}
+.hero{display:flex;gap:14px;align-items:center}
+.ring{position:relative;flex:none}
+.ring div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring strong{font-size:30px}.ring small{font-size:11px;color:var(--muted)}
+.kv{flex:1;min-width:0}.kv .k{font-size:12px;color:var(--muted)}.kv .v{font-size:22px;font-weight:700;margin-bottom:8px}
+.kv .v small{font-size:12.5px;font-weight:400;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mini{background:var(--card);border-radius:20px;padding:14px;box-shadow:0 4px 14px rgba(120,90,70,.06)}
+.mini .k{font-size:12px;color:var(--muted)}.mini .v{font-size:20px;font-weight:700;margin:4px 0}
+.up{color:#6F9A6A;font-size:12px}.down{color:var(--cherry-d);font-size:12px}
+.bar{height:8px;background:var(--vanilla);border-radius:6px;overflow:hidden;margin:6px 0 4px;position:relative}
+.bar i{display:block;height:100%;border-radius:6px}
+.bar u{position:absolute;top:0;bottom:0;width:2px;background:var(--ink);opacity:.35}
+.legend{display:flex;gap:12px;font-size:11px;color:var(--muted);margin-top:6px;flex-wrap:wrap}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:4px}
+.c0{background:var(--cherry-d)}.c1{background:var(--violet-d)}.c2{background:var(--caramel)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:middle}
+.prod{padding:12px 0;border-top:1px solid var(--line)}.prod:first-of-type{border:0;padding-top:0}
+.prod .top{display:flex;justify-content:space-between;font-size:14px}
+.prod .top b{font-size:15px}.prod .sub{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);gap:8px}
+.seg{display:flex;background:var(--vanilla);border-radius:14px;padding:3px;margin-bottom:14px}
+.seg button{flex:1;border:0;background:none;padding:8px 4px;border-radius:11px;font-size:12.5px;color:var(--muted);cursor:pointer}
+.seg button.on{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 2px 6px rgba(0,0,0,.06)}
+.tar{display:flex;gap:14px;align-items:center}
+.tar ul{list-style:none;flex:1;min-width:0}.tar li{display:flex;justify-content:space-between;gap:6px;font-size:13px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.tar li span{color:var(--muted);font-size:12px;white-space:nowrap}
+.empty{font-size:13px;color:var(--muted);text-align:center;padding:14px 0}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:12px}
+.cal .wd{color:var(--muted);font-size:10.5px;padding-bottom:4px}
+.cal div{height:36px;display:flex;align-items:center;justify-content:center;border-radius:12px;position:relative}
+.cal .past{color:#C9B9AD}.cal .today{border:1.5px solid var(--caramel)}
+.cal .due{background:var(--cherry);color:#fff;font-weight:700;cursor:pointer}
+.cal .due:after{content:attr(data-s);position:absolute;bottom:0;font-size:7.5px;font-weight:400}
+.due-row{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line);cursor:pointer}
+.due-row:first-of-type{border:0}
+.mlabel{font-size:12px;color:var(--muted);padding:12px 0 2px;border-top:1px solid var(--line)}
+.dd{width:44px;height:44px;border-radius:14px;background:var(--vanilla);display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none}
+.dd b{font-size:16px;line-height:1}.dd small{font-size:9px;color:var(--muted)}
+.who{flex:1;min-width:0}.who b{font-size:14px;display:block}.who span{font-size:11.5px;color:var(--muted)}
+.who em{font-style:normal;font-size:11px;color:var(--cherry-d);display:block}
+.amt{font-weight:700;font-size:14px;white-space:nowrap}.edit{font-size:16px;color:var(--caramel)}
+.big{font-size:30px;font-weight:700}
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:460px;height:calc(74px + env(safe-area-inset-bottom));background:var(--card);display:flex;justify-content:space-around;align-items:flex-start;padding-top:9px;border-radius:26px 26px 0 0;box-shadow:0 -6px 20px rgba(120,90,70,.08);z-index:3}
+.nav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;color:var(--muted);cursor:pointer;width:72px}
+.nav button svg{width:22px;height:22px}
+.nav button.on{color:var(--ink);font-weight:600}.nav button.on .ic{background:var(--cherry);color:#fff}
+.ic{width:42px;height:30px;border-radius:12px;display:flex;align-items:center;justify-content:center}
+label{display:block;font-size:12px;color:var(--muted);margin-bottom:10px}
+input{display:block;width:100%;margin-top:5px;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px 12px;font-size:16px;color:var(--ink)}
+.row-in{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--ink);font-size:13.5px}
+.row-in input{width:140px;margin:0;text-align:right}
+.check{font-size:12px;padding:8px 10px;border-radius:10px;margin-top:4px}.check.ok{background:#EEF3E9;color:#5F855A}.check.warn{background:#F7E6E3;color:var(--cherry-d)}
+.hint{font-size:11.5px;color:var(--muted)}.center{text-align:center;margin-top:10px}
+.btn{border:0;background:var(--cherry-d);color:#fff;border-radius:14px;padding:13px 16px;font-size:15px;font-weight:600;cursor:pointer}
+.btn:disabled{opacity:.6}.btn.ghost{background:var(--vanilla);color:var(--ink)}.btn.wide{width:100%}
+.sheet-bg{position:fixed;inset:0;background:rgba(60,40,30,.25);opacity:0;pointer-events:none;transition:.2s;z-index:4}
+.sheet-bg.open{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:50%;bottom:0;width:100%;max-width:460px;background:var(--card);border-radius:28px 28px 0 0;padding:12px 20px calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,105%);transition:.25s;z-index:5}
+.sheet.open{transform:translate(-50%,0)}.grab{width:40px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 14px}
+.sh-title{font-size:17px;font-weight:700}.sh-sub{font-size:12px;color:var(--muted);margin:4px 0 16px}
+.sh-btns{display:flex;gap:10px;margin-top:6px}.sh-btns .btn{flex:1}
+.toast{position:fixed;left:50%;transform:translate(-50%,10px);width:calc(100% - 40px);max-width:420px;bottom:92px;background:var(--ink);color:#fff;border-radius:14px;padding:11px 14px;font-size:13px;opacity:0;transition:.2s;pointer-events:none;z-index:6}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.loading{display:flex;flex-direction:column;align-items:center;justify-content:center;height:70vh;gap:14px;color:var(--muted);font-size:14px;text-align:center;padding:20px}
+.spin{width:38px;height:38px;border-radius:50%;border:4px solid var(--vanilla);border-top-color:var(--cherry-d);animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.demo{background:var(--violet);color:#fff;font-size:11.5px;text-align:center;padding:6px;border-radius:10px;margin-bottom:10px}
+</style></head><body>
+<div class="app">
+  <div class="screen" id="screen"><div class="loading"><div class="spin"></div>Считаю продажи…</div></div>
+  <nav class="nav" id="nav" hidden>
+    <button data-tab="home" class="on"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 8 8h-8z" fill="currentColor"/></svg></span>Месяц</button>
+    <button data-tab="prod"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="4" height="9" rx="1.5"/><rect x="10" y="6" width="4" height="14" rx="1.5"/><rect x="16" y="14" width="4" height="6" rx="1.5"/></svg></span>Продукты</button>
+    <button data-tab="due"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span>Рассрочки</button>
+    <button data-tab="plans"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg></span>Планы</button>
+  </nav>
+</div>
+<div id="sheetBg" class="sheet-bg"></div>
+<div id="sheet" class="sheet">
+  <div class="grab"></div>
+  <div class="sh-title" id="shWho"></div><div class="sh-sub" id="shSub"></div>
+  <label>Новая дата платежа<input type="date" id="shDate"></label>
+  <label>Сумма, ₽<input type="number" id="shSum" inputmode="numeric"></label>
+  <label>Следующий платёж после этого (необязательно)<input type="date" id="shNext"></label>
+  <div class="sh-btns"><button id="shCancel" class="btn ghost">Отмена</button><button id="shSave" class="btn">Сохранить</button></div>
+</div>
+<div id="toast" class="toast"></div>
+
+<script>
+// адрес веб-приложения Apps Script (тот же, что у приёмника кнопок); запросы подписаны Telegram, без ключа
+const API = 'https://script.google.com/macros/s/AKfycbyAoguUwLZY7QP7HcWJeXxsorFD88F4SQCm-wcsNsA3Bw6zqlKm2KO1FVWxaJx8HLyr/exec';
+const TG = window.Telegram && Telegram.WebApp;
+const INIT = TG && TG.initData || '';
+const COL = ['#C2867E', '#8C86B3', '#B7A08E'];
+const MON = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
+const WD = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+let D = null, tab = 'home', tSel = 0;
+
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const sum = a => a.reduce((s, x) => s + x, 0);
+const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
+const rub = n => Math.round(n).toLocaleString('ru-RU').replace(/[,  ]/g, ' ') + ' ₽';
+const short = n => n >= 1e6 ? (Math.round(n / 1e4) / 100).toString().replace('.', ',') + ' млн' : n >= 1000 ? Math.round(n / 1000) + ' тыс' : Math.round(n) + ' ₽';
+const sp = n => Math.round(n).toLocaleString('ru-RU').replace(/[,  ]/g, ' ');
+const dm = s => s.slice(8) + '.' + s.slice(5, 7);
+const runRate = () => D.day ? Math.round(D.fact / D.day * D.days) : 0;
+const esc = s => String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+async function api(body) {
+  if (!INIT) return demoApi(body);
+  const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ init: INIT }, body)) });
+  const j = await r.json();
+  if (j.error) throw new Error(j.error);
+  return j;
+}
+
+function ring(p, size, stroke, track, color) {
+  const r = (size - stroke) / 2, c = 2 * Math.PI * r, v = Math.min(p, 100) / 100 * c;
+  return `<svg width="${size}" height="${size}"><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="${track}" stroke-width="${stroke}"/>
+    <circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="${color}" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${v} ${c}" transform="rotate(-90 ${size / 2} ${size / 2})"/></svg>`;
+}
+
+function cumChart() {
+  const W = 340, H = 185, L = 36, R = 8, T = 12, B = 22, rr = runRate(), plan = D.plan.total;
+  const max = Math.max(plan, rr, D.fact, 1) * 1.08;
+  const x = d => L + (W - L - R) * d / D.days, y = v => T + (H - T - B) * (1 - v / max);
+  let acc = 0; const pts = [[0, 0]].concat(D.daily.map((v, i) => [i + 1, acc += v]));
+  const line = pts.map(([d, v], i) => (i ? 'L' : 'M') + x(d).toFixed(1) + ' ' + y(v).toFixed(1)).join(' ');
+  const step = max > 3e6 ? 1e6 : max > 1.2e6 ? 5e5 : 2e5;
+  let grid = ''; for (let v = 0; v < max; v += step) grid += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#F0E4D8"/><text x="${L - 5}" y="${y(v) + 3}" text-anchor="end" font-size="9" fill="#A8968B">${v ? short(v).replace(' тыс', 'k') : '0'}</text>`;
+  const ticks = [1, 8, 15, 22, D.days].map(d => `<text x="${x(d)}" y="${H - 6}" text-anchor="middle" font-size="9" fill="#A8968B">${d}</text>`).join('');
+  const lab = (yy, t) => `<text x="${x(D.days) - 4}" y="${yy}" text-anchor="end" font-size="9" fill="#8F7E73" paint-order="stroke" stroke="#FFFBF7" stroke-width="3">${t}</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%"><defs><linearGradient id="gf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C2867E" stop-opacity=".4"/><stop offset="1" stop-color="#C2867E" stop-opacity="0"/></linearGradient></defs>
+    ${grid}${ticks}
+    ${plan ? `<line x1="${x(0)}" y1="${y(0)}" x2="${x(D.days)}" y2="${y(plan)}" stroke="#B7A08E" stroke-width="1.6" stroke-dasharray="4 4"/><circle cx="${x(D.days)}" cy="${y(plan)}" r="3" fill="#B7A08E"/>` : ''}
+    <line x1="${x(D.day)}" y1="${y(D.fact)}" x2="${x(D.days)}" y2="${y(rr)}" stroke="#8C86B3" stroke-width="1.6" stroke-dasharray="2 4" stroke-linecap="round"/>
+    <path d="${line} L${x(D.day)} ${y(0)} L${x(0)} ${y(0)} Z" fill="url(#gf)"/>
+    <path d="${line}" fill="none" stroke="#C2867E" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="${x(D.day)}" cy="${y(D.fact)}" r="4.5" fill="#fff" stroke="#C2867E" stroke-width="2.5"/>
+    ${plan ? lab(y(plan) - 7, 'план ' + short(plan)) : ''}${lab(Math.abs(y(rr) - y(plan)) < 14 ? y(rr) + 16 : y(rr) + 13, 'ранрейт ' + short(rr))}
+  </svg>`;
+}
+
+function weekBars() {
+  const W = 320, H = 112, wk = D.week, norm = wk.plan / 7, max = Math.max(...wk.daily, norm, 1) * 1.18, bw = (W - 20) / 7;
+  const yp = H - 18 - (H - 30) * norm / max;
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%">${wk.daily.map((v, i) => {
+    const h = Math.max(v ? (H - 30) * v / max : 4, 4), xx = 10 + i * bw + bw * .2, w = bw * .6, fut = i > wk.dayIdx;
+    return `<rect x="${xx}" y="${H - 18 - h}" width="${w}" height="${h}" rx="6" fill="${fut ? '#F3EBE3' : i === wk.dayIdx ? '#8C86B3' : '#C5C2D6'}"/>
+      <text x="${xx + w / 2}" y="${H - 4}" text-anchor="middle" font-size="9" fill="${i === wk.dayIdx ? '#4E3F37' : '#A8968B'}">${WD[i]}</text>
+      ${v ? `<text x="${xx + w / 2}" y="${H - 22 - h}" text-anchor="middle" font-size="8.5" fill="#A8968B">${Math.round(v / 1000)}</text>` : ''}`;
+  }).join('')}
+  ${wk.plan ? `<line x1="8" x2="${W - 8}" y1="${yp}" y2="${yp}" stroke="#C2867E" stroke-dasharray="3 3"/><text x="${W - 8}" y="${yp - 4}" text-anchor="end" font-size="8.5" fill="#A8968B">норма дня ${Math.round(norm / 1000)} тыс</text>` : ''}</svg>`;
+}
+
+function donut(parts, colors, size, stroke, center) {
+  const total = sum(parts) || 1, r = (size - stroke) / 2, c = 2 * Math.PI * r; let off = 0;
+  return `<svg width="${size}" height="${size}">${parts.map((v, i) => { const len = v / total * c, g = parts.length > 1 ? 3 : 0;
+    const s = `<circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="${colors[i % colors.length]}" stroke-width="${stroke}" stroke-dasharray="${Math.max(len - g, 0)} ${c}" stroke-dashoffset="${-off}" transform="rotate(-90 ${size / 2} ${size / 2})"/>`; off += len; return s; }).join('')}${center}</svg>`;
+}
+
+function pageHome() {
+  const p = pct(D.fact, D.plan.total), rr = runRate(), left = Math.max(D.plan.total - D.fact, 0), daysLeft = D.days - D.day;
+  const wk = D.week, wp = pct(wk.fact, wk.plan);
+  return `<div class="hello"><div><span>${D.day} из ${D.days} дней</span><h2>${D.monthName}</h2></div><button class="pill" id="refresh">обновлено ${D.updated} ↻</button></div>
+  <div class="card"><div class="hero"><div class="ring">${ring(p, 118, 14, '#F0E4D8', '#DDB5B0')}<div><strong>${D.plan.total ? p + '%' : '—'}</strong><small>плана месяца</small></div></div>
+    <div class="kv"><div class="k">Факт месяца</div><div class="v">${short(D.fact)} <small>· ${D.pays} оплат</small></div>
+      <div class="k">План</div><div class="v">${D.plan.total ? short(D.plan.total) + ` <small>· осталось ${short(left)}</small>` : '<small>не задан</small>'}</div></div></div></div>
+  <div class="grid2">
+    <div class="mini"><div class="k">Ранрейт</div><div class="v">${short(rr)}</div><div class="${rr >= D.plan.total ? 'up' : 'down'}">${D.plan.total ? (rr >= D.plan.total ? '↑ ' : '↓ ') + pct(rr, D.plan.total) + '% к плану' : 'если темп сохранится'}</div></div>
+    <div class="mini"><div class="k">Нужно в день</div><div class="v">${daysLeft > 0 && D.plan.total ? short(left / daysLeft) : '—'}</div><div class="k">сейчас ${short(D.fact / Math.max(D.day, 1))} в день</div></div>
+  </div>
+  <div class="card" style="margin-top:12px"><div class="h"><b>Накопительно за месяц</b><span>факт · план · ранрейт</span></div>${cumChart()}
+    <div class="legend"><span><i class="c0"></i>факт</span><span><i style="background:#B7A08E"></i>темп к плану</span><span><i style="background:#8C86B3"></i>ранрейт</span></div></div>
+  <div class="card"><div class="h"><b>Неделя ${dm(wk.from)}–${dm(wk.to)}</b><span>${wk.plan ? wp + '% · день ' + (wk.dayIdx + 1) + ' из 7' : 'план не задан'}</span></div>
+    <div class="grid2" style="margin-bottom:6px"><div><div class="hint">Факт</div><div class="big" style="font-size:22px">${short(wk.fact)}</div></div><div><div class="hint">План</div><div class="big" style="font-size:22px">${wk.plan ? short(wk.plan) : '—'}</div></div></div>
+    <div class="bar"><i class="c1" style="width:${Math.min(wp, 100)}%"></i>${wk.plan ? `<u style="left:${pct(wk.dayIdx + 1, 7)}%"></u>` : ''}</div>
+    ${weekBars()}</div>`;
+}
+
+function pageProd() {
+  const ps = D.products;
+  return `<div class="hello"><div><span>план и факт · ${D.monthName.toLowerCase()}</span><h2>Продукты</h2></div></div>
+  <div class="card"><div class="h"><b>План / факт</b><span>% · ранрейт</span></div>${ps.map((p, i) => `
+    <div class="prod"><div class="top"><span><i class="dot c${i}"></i>${esc(p.name)}</span><b>${p.plan ? pct(p.fact, p.plan) + '%' : '—'}</b></div>
+    <div class="bar"><i class="c${i}" style="width:${Math.min(pct(p.fact, p.plan), 100)}%"></i><u style="left:${pct(D.day, D.days)}%"></u></div>
+    <div class="sub"><span>${short(p.fact)}${p.plan ? ' из ' + short(p.plan) : ''} · ${p.pays} оплат</span><span>→ ${short(D.day ? p.fact / D.day * D.days : 0)}</span></div></div>`).join('')}
+    <div class="hint" style="margin-top:8px">Черта на полоске — где надо быть сегодня</div></div>
+  <div class="mini" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><div><div class="k">Средний чек общий</div><div class="v">${D.avgAll ? rub(D.avgAll) : '—'}</div></div><span class="hint" style="text-align:right">по полной цене<br>${D.ordersAll} заказов</span></div>
+  <div class="grid2">${ps.slice(0, 2).map((p, i) => `<div class="mini"><div class="k"><i class="dot c${i}"></i>${esc(p.name)}</div><div class="v">${p.avg ? short(p.avg) : '—'}</div><div class="hint">средний чек · ${p.orders} зак.</div></div>`).join('')}</div>
+  ${ps[2] ? `<div class="mini" style="margin-top:12px;display:flex;justify-content:space-between;align-items:center"><div class="k"><i class="dot c2"></i>${esc(ps[2].name)} · средний чек</div><div class="v" style="font-size:17px">${ps[2].avg ? short(ps[2].avg) : '—'}</div></div>` : ''}
+  <div class="card" style="margin-top:12px"><div class="h"><b>Тарифы</b><span>заказов · получено</span></div>
+    <div class="seg">${ps.map((p, i) => `<button data-t="${i}" class="${i === tSel ? 'on' : ''}">${esc(p.name.replace(/Клуб.*/, 'Клуб'))}</button>`).join('')}</div><div class="tar" id="tBox"></div></div>`;
+}
+
+function showT(i) {
+  tSel = i; const p = D.products[i], cols = [COL[i], '#DDB5B0', '#E8D9CB', '#C5C2D6', '#D9CBBE'];
+  $$('[data-t]').forEach(b => b.classList.toggle('on', +b.dataset.t === i));
+  $('#tBox').innerHTML = !p.tariffs.length ? `<div class="empty" style="flex:1">В этом месяце оплат пока не было</div>` :
+    donut(p.tariffs.map(t => t.n), cols, 110, 16, `<text x="55" y="53" text-anchor="middle" font-size="17" font-weight="700" fill="#4E3F37">${p.orders}</text><text x="55" y="68" text-anchor="middle" font-size="9" fill="#9A887D">заказов</text>`) +
+    `<ul>${p.tariffs.map((t, j) => `<li><b><i class="dot" style="background:${cols[j]}"></i>${esc(t.name)}</b><span>${t.n} · ${short(t.sum)}</span></li>`).join('')}</ul>`;
+}
+
+function pageDue() {
+  const m = D.month, inMonth = D.dues.filter(d => d.date.slice(0, 7) === m), total = sum(inMonth.map(d => d.amount));
+  const first = new Date(m + '-01T12:00:00'), lead = (first.getDay() + 6) % 7;
+  const by = {}; inMonth.forEach(d => { const k = +d.date.slice(8); (by[k] = by[k] || []).push(d); });
+  let cal = WD.map(w => `<div class="wd">${w}</div>`).join('') + '<div></div>'.repeat(lead);
+  for (let d = 1; d <= D.days; d++) { const x = by[d]; cal += `<div class="${d < D.day ? 'past' : ''} ${d === D.day ? 'today' : ''} ${x ? 'due' : ''}" ${x ? `data-due="${D.dues.indexOf(x[0])}" data-s="${Math.round(sum(x.map(y => y.amount)) / 1000)}к"` : ''}>${d}</div>`; }
+  let lastM = '';
+  const rows = D.dues.map((d, i) => {
+    const mm = d.date.slice(0, 7), head = mm !== lastM && mm !== m ? `<div class="mlabel">Дальше — ${MON[+mm.slice(5) - 1] === 'мая' ? 'май' : ['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'][+mm.slice(5) - 1]}</div>` : ''; lastM = mm;
+    return head + `<div class="due-row" data-due="${i}"><div class="dd"><b>${+d.date.slice(8)}</b><small>${MON[+d.date.slice(5, 7) - 1]}</small></div>
+      <div class="who"><b>${esc(d.who)}</b><span>${esc([d.nick, d.product].filter(Boolean).join(' · '))}</span>${d.stage ? `<em>${esc(d.stage)}</em>` : ''}</div>
+      <div class="amt">${d.amount ? short(d.amount) : '—'}</div>${d.main ? '<span class="edit">✎</span>' : ''}</div>`;
+  }).join('');
+  return `<div class="hello"><div><span>внутренние рассрочки</span><h2>Ждём</h2></div></div>
+  <div class="card"><div class="h">Ждём в ${D.monthName.toLowerCase().replace(/ь$/, 'е').replace(/й$/, 'е').replace(/т$/, 'те')}</div><div class="big">${rub(total)}</div><div class="hint">${inMonth.length} платежей до конца месяца</div></div>
+  <div class="card"><div class="h"><b>${D.monthName}</b><span>розовые — платежи</span></div><div class="cal">${cal}</div></div>
+  <div class="card"><div class="h"><b>По датам</b><span>нажми, чтобы перенести</span></div>${rows || '<div class="empty">Ожидаемых платежей нет</div>'}</div>`;
+}
+
+function pagePlans() {
+  const pp = D.plan.products || {};
+  return `<div class="hello"><div><span>месяц и неделя</span><h2>Планы</h2></div></div>
+  <div class="card"><div class="h"><b>План на ${D.monthName.toLowerCase()}</b></div>
+    <label class="row-in">Общий план<input data-plan="total" value="${D.plan.total ? sp(D.plan.total) : ''}" inputmode="numeric" placeholder="0"></label>
+    ${D.products.map((p, i) => `<label class="row-in"><span><i class="dot c${i}"></i>${esc(p.name)}</span><input data-plan="p" data-k="${p.key}" value="${pp[p.key] ? sp(pp[p.key]) : ''}" inputmode="numeric" placeholder="0"></label>`).join('')}
+    <div id="planCheck" class="check"></div></div>
+  <div class="card"><div class="h"><b>План недели · ${dm(D.week.from)}–${dm(D.week.to)}</b></div>
+    <label class="row-in">Неделя<input data-plan="week" value="${D.week.plan ? sp(D.week.plan) : ''}" inputmode="numeric" placeholder="0"></label>
+    <div class="hint" id="weekHint"></div></div>
+  <button id="planSave" class="btn wide">Сохранить планы</button>
+  <div class="hint center">Бот видит эти планы сразу: в сводке, прогнозе и приписках</div>`;
+}
+
+const num = v => Number(String(v || '').replace(/\D/g, '')) || 0;
+function bindPlans() {
+  const check = () => {
+    const prod = sum($$('[data-plan="p"]').map(i => num(i.value))), total = num($('[data-plan="total"]').value), el = $('#planCheck');
+    if (!total && !prod) { el.textContent = ''; el.className = 'check'; }
+    else if (prod === total) { el.textContent = 'Продукты в сумме = общий план ✓'; el.className = 'check ok'; }
+    else { el.textContent = `Продукты в сумме ${short(prod)}, общий план ${short(total)} — разница ${short(Math.abs(total - prod))}`; el.className = 'check warn'; }
+    $('#weekHint').textContent = total ? 'Равномерно выходит ' + short(total / D.days * 7) + ' в неделю' : '';
+  };
+  $$('[data-plan]').forEach(i => i.addEventListener('input', () => { const c = i.selectionStart, l = i.value.length; i.value = num(i.value) ? sp(num(i.value)) : ''; try { i.setSelectionRange(c + i.value.length - l, c + i.value.length - l); } catch (e) {} check(); }));
+  check();
+  $('#planSave').onclick = async () => {
+    const b = $('#planSave'); b.disabled = true; b.textContent = 'Сохраняю…';
+    const products = {}; $$('[data-plan="p"]').forEach(i => products[i.dataset.k] = num(i.value));
+    try { D = await api({ app: 'plans', month: D.month, total: num($('[data-plan="total"]').value), week: num($('[data-plan="week"]').value), products }); toast('Планы сохранены'); render(); }
+    catch (e) { toast(e.message); b.disabled = false; b.textContent = 'Сохранить планы'; }
+  };
+}
+
+function openSheet(i) {
+  const d = D.dues[i]; if (!d) return;
+  if (!d.main) { toast('Это следующий платёж по графику — перенеси сначала текущий'); return; }
+  openSheet.cur = d;
+  $('#shWho').textContent = d.who + (d.nick ? ' · ' + d.nick : '');
+  $('#shSub').textContent = [d.product, 'сейчас ' + dm(d.date), d.amount ? rub(d.amount) : ''].filter(Boolean).join(' · ');
+  $('#shDate').value = d.date; $('#shDate').min = D.today; $('#shSum').value = d.amount || ''; $('#shNext').value = '';
+  $('#sheet').classList.add('open'); $('#sheetBg').classList.add('open');
+}
+function closeSheet() { $('#sheet').classList.remove('open'); $('#sheetBg').classList.remove('open'); }
+$('#sheetBg').onclick = closeSheet; $('#shCancel').onclick = closeSheet;
+$('#shSave').onclick = async () => {
+  const d = openSheet.cur, b = $('#shSave'); b.disabled = true; b.textContent = 'Сохраняю…';
+  try {
+    D = await api({ app: 'due', id: d.id, date: $('#shDate').value, amount: Number($('#shSum').value) || d.amount, next: $('#shNext').value || '' });
+    closeSheet(); toast((D.note || 'Записала').replace(/ Напомню.*| Вечером.*| Напоминать.*/, '')); render();
+  } catch (e) { toast(e.message); }
+  b.disabled = false; b.textContent = 'Сохранить';
+};
+
+function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('show'), 2800); }
+
+function render() {
+  const pages = { home: pageHome, prod: pageProd, due: pageDue, plans: pagePlans };
+  $('#screen').innerHTML = (INIT ? '' : '<div class="demo">Демо-данные: живые цифры видны, когда открываешь из бота</div>') + pages[tab]();
+  $('#nav').hidden = false;
+  $$('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  if (tab === 'prod') { $$('[data-t]').forEach(b => b.onclick = () => showT(+b.dataset.t)); showT(tSel); }
+  if (tab === 'due') $$('[data-due]').forEach(el => el.onclick = () => openSheet(+el.dataset.due));
+  if (tab === 'plans') bindPlans();
+  const r = $('#refresh'); if (r) r.onclick = load;
+}
+$$('[data-tab]').forEach(b => b.onclick = () => { tab = b.dataset.tab; render(); window.scrollTo(0, 0); if (TG && TG.HapticFeedback) TG.HapticFeedback.selectionChanged(); });
+
+async function load() {
+  try { D = await api({ app: 'data' }); render(); }
+  catch (e) { $('#screen').innerHTML = `<div class="loading">Не получилось загрузить: ${esc(e.message)}<button class="btn" onclick="load()">Ещё раз</button></div>`; }
+}
+if (TG) { TG.ready(); TG.expand(); try { TG.setHeaderColor('#F6EEE6'); TG.setBackgroundColor('#F6EEE6'); } catch (e) {} }
+load();
+
+/* демо, когда страница открыта не из Telegram */
+function demoApi(b) {
+  const demo = demoApi.d || (demoApi.d = {
+    month: '2026-12', monthName: 'Декабрь', today: '2026-12-08', day: 8, days: 31, updated: '12:40',
+    plan: { total: 3400000, week: 800000, products: { vibe: 2300000, ai: 1050000, club: 50000 } },
+    fact: 760000, pays: 14, daily: [120000, 85000, 0, 140000, 210000, 15000, 95000, 95000],
+    week: { from: '2026-12-07', to: '2026-12-13', daily: [95000, 95000, 0, 0, 0, 0, 0], plan: 800000, fact: 190000, dayIdx: 1 },
+    products: [
+      { key: 'vibe', name: 'Вайб-кодинг', plan: 2300000, fact: 520000, pays: 7, orders: 7, avg: 86000, tariffs: [{ name: 'Профи', n: 3, sum: 285000 }, { name: 'Практика', n: 2, sum: 135000 }, { name: 'База', n: 2, sum: 100000 }] },
+      { key: 'ai', name: 'AI-навыки', plan: 1050000, fact: 225000, pays: 4, orders: 4, avg: 66000, tariffs: [{ name: 'Мастер AI', n: 1, sum: 79990 }, { name: 'Профи', n: 1, sum: 59990 }, { name: 'База', n: 2, sum: 85020 }] },
+      { key: 'club', name: 'Клуб «Нейромастер»', plan: 50000, fact: 0, pays: 0, orders: 0, avg: 0, tariffs: [] }],
+    avgAll: 78000, ordersAll: 11,
+    dues: [
+      { id: '1', who: 'Анна П.', nick: '@anna_fin', product: 'Аи-навыки', date: '2026-12-10', amount: 24500, main: true, stage: '' },
+      { id: '2', who: 'Елена Н.', nick: '@helen', product: 'Вайб-кодинг', date: '2026-12-15', amount: 28000, main: true, stage: '' },
+      { id: '3', who: 'Ирина Г.', nick: '', product: 'Вайб-кодинг', date: '2026-12-19', amount: 21333, main: true, stage: '' },
+      { id: '4', who: 'Наталья С.', nick: '@nat_s', product: 'Аи-навыки', date: '2026-12-25', amount: 45000, main: true, stage: 'не отвечает' },
+      { id: '3', who: 'Ирина Г.', nick: '', product: 'Вайб-кодинг', date: '2027-01-19', amount: 21333, main: false, stage: 'по графику' }],
+  });
+  if (b.app === 'plans') { demo.plan.total = b.total; demo.plan.week = demo.week.plan = b.week; demo.plan.products = b.products; demo.products.forEach(p => p.plan = b.products[p.key] || 0); }
+  if (b.app === 'due') { const d = demo.dues.find(x => x.id === b.id && x.main); d.date = b.date; d.amount = b.amount; demo.dues.sort((a, c) => a.date < c.date ? -1 : 1); demo.note = 'Записала: ' + d.who + ', следующий платёж ' + dm(b.date); }
+  return new Promise(r => setTimeout(() => r(JSON.parse(JSON.stringify(demo))), 300));
+}
+</script></body></html>
