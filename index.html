@@ -230,7 +230,7 @@ function pageDue() {
     const mm = d.date.slice(0, 7), head = mm !== lastM && mm !== m ? `<div class="mlabel">Дальше — ${MON[+mm.slice(5) - 1] === 'мая' ? 'май' : ['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'][+mm.slice(5) - 1]}</div>` : ''; lastM = mm;
     return head + `<div class="due-row" data-due="${i}"><div class="dd"><b>${+d.date.slice(8)}</b><small>${MON[+d.date.slice(5, 7) - 1]}</small></div>
       <div class="who"><b>${esc(d.who)}</b><span>${esc([d.nick, d.product].filter(Boolean).join(' · '))}</span>${d.stage ? `<em>${esc(d.stage)}</em>` : ''}</div>
-      <div class="amt">${d.amount ? short(d.amount) : '—'}</div>${d.main ? '<span class="edit">✎</span>' : ''}</div>`;
+      <div class="amt">${d.amount ? rub(d.amount) : 'сумма ?'}</div>${d.main ? '<span class="edit">✎</span>' : ''}</div>`;
   }).join('');
   return `<div class="hello"><div><span>внутренние рассрочки</span><h2>Ждём</h2></div></div>
   <div class="card"><div class="h">Ждём в ${D.monthName.toLowerCase().replace(/ь$/, 'е').replace(/й$/, 'е').replace(/т$/, 'те')}</div><div class="big">${rub(total)}</div><div class="hint">${inMonth.length} платежей до конца месяца</div></div>
