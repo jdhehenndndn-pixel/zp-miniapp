@@ -198,13 +198,16 @@ function pageHome() {
 
 function pageProd() {
   const ps = D.products;
+  // общий средний чек — без клуба: у него низкий чек, он искажает картину
+  const main = ps.filter(p => p.key !== 'club' && p.orders), ordersMain = main.reduce((s, p) => s + p.orders, 0);
+  const avgMain = ordersMain ? Math.round(main.reduce((s, p) => s + p.avg * p.orders, 0) / ordersMain) : 0;
   return `<div class="hello"><div><span>план и факт · ${D.monthName.toLowerCase()}</span><h2>Продукты</h2></div></div>
   <div class="card"><div class="h"><b>План / факт</b><span>% · ранрейт</span></div>${ps.map((p, i) => `
     <div class="prod"><div class="top"><span><i class="dot c${i}"></i>${esc(p.name)}</span><b>${p.plan ? pct(p.fact, p.plan) + '%' : '—'}</b></div>
     <div class="bar"><i class="c${i}" style="width:${Math.min(pct(p.fact, p.plan), 100)}%"></i><u style="left:${pct(D.day, D.days)}%"></u></div>
     <div class="sub"><span>${short(p.fact)}${p.plan ? ' из ' + short(p.plan) : ''} · ${p.pays} оплат</span><span>→ ${short(D.day ? p.fact / D.day * D.days : 0)}</span></div></div>`).join('')}
     <div class="hint" style="margin-top:8px">Черта на полоске — где надо быть сегодня</div></div>
-  <div class="mini" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><div><div class="k">Средний чек общий</div><div class="v">${D.avgAll ? rub(D.avgAll) : '—'}</div></div><span class="hint" style="text-align:right">по полной цене<br>${D.ordersAll} заказов</span></div>
+  <div class="mini" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><div><div class="k">Средний чек общий</div><div class="v">${avgMain ? rub(avgMain) : '—'}</div></div><span class="hint" style="text-align:right">без клуба, по полной цене<br>${ordersMain} заказов</span></div>
   <div class="grid2">${ps.slice(0, 2).map((p, i) => `<div class="mini"><div class="k"><i class="dot c${i}"></i>${esc(p.name)}</div><div class="v">${p.avg ? short(p.avg) : '—'}</div><div class="hint">средний чек · ${p.orders} зак.</div></div>`).join('')}</div>
   ${ps[2] ? `<div class="mini" style="margin-top:12px;display:flex;justify-content:space-between;align-items:center"><div class="k"><i class="dot c2"></i>${esc(ps[2].name)} · средний чек</div><div class="v" style="font-size:17px">${ps[2].avg ? short(ps[2].avg) : '—'}</div></div>` : ''}
   <div class="card" style="margin-top:12px"><div class="h"><b>Тарифы</b><span>заказов · получено</span></div>
